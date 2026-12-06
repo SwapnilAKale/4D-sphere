@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Sphere, Different Smooth</title>
+<meta name="description" content="A 3-minute interactive explainer: what an exotic sphere is, and what OpenAI's unverified December 2026 claim about exotic 4-spheres would mean.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://swapnilakale.github.io/4D-sphere/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231f5f8b'/%3E%3Cpath d='M9 16h14' stroke='%23f2b134' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Same Sphere, Different Smooth">
+<meta property="og:description" content="Drag a sphere into a cube and watch the kinks. A 3-minute explainer of exotic spheres, and of OpenAI's claim, not yet independently verified.">
+<meta property="og:url" content="https://swapnilakale.github.io/4D-sphere/">
+<meta property="og:image" content="https://swapnilakale.github.io/4D-sphere/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sphere being stretched into a cube, with its creases glowing red. Title: Same Sphere, Different Smooth.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@SKaleworks">
+<meta name="twitter:title" content="Same Sphere, Different Smooth">
+<meta name="twitter:description" content="Drag a sphere into a cube and watch the kinks. A 3-minute explainer of exotic spheres, and of OpenAI's claim, not yet independently verified.">
+<meta name="twitter:image" content="https://swapnilakale.github.io/4D-sphere/og.png">
+<meta name="twitter:image:alt" content="A sphere being stretched into a cube, with its creases glowing red. Title: Same Sphere, Different Smooth.">
+
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.187.0/three.module.min.js"
+  },
+  "integrity": {
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.187.0/three.module.min.js": "sha512-F6gJHU01wmqHJCSeajo30HX2Rt2CHvPCaONRYovudSEky46Sr2xqM9YUm4gcrJn0sOLrs3HUb3Y6GTMXK5lMtQ==",
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.187.0/three.core.min.js": "sha512-hpTczJBHkiQPaMCKS4tghJ3t0ILToAA5sQLnNKk8yT9HHQnYoRODoyJTq6mSPGx1ONaJHxBKAiX3qARH+rqTng=="
+  }
+}
+</script>
+<style>
+:root{
+  --bg:#f7f4ee; --card:#fffdf9; --ink:#1b1d22; --muted:#4c525c; --rule:#ddd6c8;
+  --accent:#1d5a85; --accent-ink:#ffffff;
+  --warn-bg:#fbecc8; --warn-ink:#5a3d00; --warn-line:#e2c375;
+  --no-bg:#f6dcd6; --no-ink:#7a1f10;
+  --ok-bg:#d9eadf; --ok-ink:#17492b;
+  --mid-bg:#e5e3f3; --mid-ink:#3a3170;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111318; --card:#191c23; --ink:#ebe7df; --muted:#aab0bb; --rule:#2e323c;
+    --accent:#86bce4; --accent-ink:#0d1620;
+    --warn-bg:#3b2f10; --warn-ink:#f6db8f; --warn-line:#6b5520;
+    --no-bg:#43201a; --no-ink:#ffc2b5;
+    --ok-bg:#16352a; --ok-ink:#a9e3c0;
+    --mid-bg:#28254a; --mid-ink:#cfc8ff;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:16px;top:-48px;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:6px;z-index:10}
+.skip:focus{top:12px}
+.wrap{max-width:44rem;margin:0 auto;padding:0 16px}
+.wide{max-width:50rem}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(2.3rem,7vw,3.6rem);margin:.35em 0 .25em}
+h2{font-size:clamp(1.5rem,4.2vw,2rem);margin:0 0 .5em}
+h3{font-size:1.15rem;margin:0 0 .3em}
+p{margin:0 0 1em}
+section{padding:2.6rem 0;border-top:1px solid var(--rule)}
+.eyebrow{font:600 .78rem/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+
+/* Hero */
+header.hero{padding:2.4rem 0 2.2rem}
+.tag{display:inline-flex;align-items:center;gap:.45em;font:700 .78rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  border:1.5px solid var(--ink);border-radius:999px;padding:.45em .8em}
+.dek{font-family:var(--serif);font-size:clamp(1.2rem,3.6vw,1.5rem);line-height:1.35;margin:0 0 1.2rem}
+.badge{display:inline-flex;align-items:flex-start;gap:.55em;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);
+  border-radius:10px;padding:.6em .85em;font-size:.94rem;line-height:1.4;text-decoration:none;max-width:100%}
+.badge:hover{text-decoration:underline}
+.badge .dot{flex:none;width:.6em;height:.6em;border-radius:50%;background:currentColor;margin-top:.42em}
+.honest{margin-top:1.3rem;color:var(--muted);font-size:.98rem;border-left:3px solid var(--rule);padding-left:.9rem}
+
+/* Definitions */
+.defs{display:grid;gap:12px;margin:1.2rem 0 0;padding:0;list-style:none}
+.defs li{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.defs b{font-family:var(--serif);font-size:1.12rem}
+.defs .gloss{display:block;color:var(--muted);font-size:.95rem}
+@media (min-width:720px){.defs{grid-template-columns:1fr 1fr}.defs li.span{grid-column:1/-1}}
+
+/* Toys */
+.toy{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin:1.2rem 0 1rem}
+.stage{position:relative;width:100%;height:min(76vw,400px);touch-action:pan-y;cursor:ew-resize;
+  background:radial-gradient(ellipse at 50% 40%,rgba(127,150,180,.16),transparent 70%)}
+.stage canvas{display:block;width:100%!important;height:100%!important}
+.stage .hint{position:absolute;left:12px;bottom:10px;font-size:.8rem;color:var(--muted);pointer-events:none;background:var(--card);padding:2px 8px;border-radius:6px;opacity:.92}
+.stage .fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:.95rem}
+.toy.nogl .fallback{display:flex}
+.toy.nogl .hint{display:none}
+.controls{padding:12px 16px 16px;border-top:1px solid var(--rule);display:grid;gap:12px}
+.range{display:grid;gap:6px}
+.range label{font-size:.85rem;color:var(--muted)}
+input[type=range]{width:100%;margin:0;accent-color:var(--accent);height:28px}
+.stops{display:flex;justify-content:space-between;gap:8px}
+.stops button{font:600 .85rem/1 var(--sans);background:none;border:1px solid var(--rule);color:var(--ink);border-radius:999px;padding:.5em .85em;cursor:pointer;min-height:36px}
+.stops button:hover{border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.switch{display:inline-flex;align-items:center;gap:.6em;background:none;border:0;padding:4px 0;font:600 .92rem/1.2 var(--sans);color:var(--ink);cursor:pointer;min-height:36px}
+.switch .track{flex:none;width:42px;height:24px;border-radius:999px;background:var(--rule);position:relative;transition:background .2s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}
+.switch[aria-checked=true] .track{background:var(--accent)}
+.switch[aria-checked=true] .track::after{transform:translateX(18px)}
+.spin{margin-left:auto;font:500 .85rem/1 var(--sans);background:none;border:1px solid var(--rule);color:var(--muted);border-radius:8px;padding:.5em .75em;cursor:pointer;min-height:36px}
+.readout{font:500 .9rem/1.3 var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:.45em .7em}
+.readout[hidden]{display:none}
+.readout .v-kink{color:var(--no-ink);font-weight:700}
+.readout .v-smooth{color:var(--ok-ink);font-weight:700}
+.legend{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.legend .ramp{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#6f8fb8,#f2b134,#d6402b)}
+.legend[hidden]{display:none}
+.caption{font-size:.98rem}
+.caption strong{font-family:var(--serif);font-size:1.05rem}
+.aside{font-size:.9rem;color:var(--muted)}
+
+/* Ladder */
+.ladder{list-style:none;margin:1.2rem 0 0;padding:0;display:grid;gap:8px}
+.ladder li{display:grid;grid-template-columns:3.2rem 1fr;gap:4px 14px;align-items:start;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px}
+.ladder .dim{grid-row:span 2;font:600 1.7rem/1 var(--serif);text-align:center;padding-top:2px}
+.ladder .dim small{display:block;font:500 .66rem/1.3 var(--sans);color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.ladder .st{display:flex;align-items:center;gap:.5em;font-weight:700;font-size:.95rem}
+.ladder .note{font-size:.92rem;color:var(--muted)}
+.ladder svg{flex:none;width:18px;height:18px}
+.ladder li.claimed{border:2px solid var(--warn-line);background:var(--warn-bg)}
+.ladder li.claimed .st,.ladder li.claimed .note,.ladder li.claimed .dim,.ladder li.claimed .dim small{color:var(--warn-ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted);margin-top:.8rem}
+.key span{display:inline-flex;align-items:center;gap:.4em}
+.key svg{width:14px;height:14px}
+
+/* Table */
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.95rem;background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--rule)}
+thead th{font:700 .78rem/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tbody th{font-weight:600}
+tbody tr:last-child>*{border-bottom:0}
+.pill{display:inline-block;font:700 .75rem/1 var(--sans);letter-spacing:.03em;padding:.35em .6em;border-radius:999px;white-space:nowrap;margin:0 .4em .3em 0}
+.pill.no{background:var(--no-bg);color:var(--no-ink)}
+.pill.mid{background:var(--mid-bg);color:var(--mid-ink)}
+.cell-note{display:block;color:var(--muted);font-size:.88rem}
+@media (max-width:640px){
+  table,thead,tbody,tr,th,td{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  tbody tr{border-bottom:1px solid var(--rule);padding:6px 0}
+  tbody tr:last-child{border-bottom:0}
+  th,td{border:0;padding:6px 14px}
+  td::before{content:attr(data-label);display:block;font:700 .72rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+}
+.status{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--warn-line);border-radius:12px;padding:14px 16px;margin-top:1.2rem}
+.status h3{font-family:var(--sans);font-size:1rem;font-weight:700}
+.status ul{margin:.4rem 0 0;padding-left:1.1rem}
+.status li{margin:.3rem 0;font-size:.95rem}
+
+footer{border-top:1px solid var(--rule);padding:2.2rem 0 3rem;font-size:.92rem;color:var(--muted)}
+footer .made{font-size:1rem;color:var(--ink)}
+footer ol{padding-left:1.2rem;margin:.4rem 0 1rem}
+footer li{margin:.25rem 0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="wrap">
+<header class="hero">
+  <p><span class="tag">Intuition, not proof</span></p>
+  <h1>Same Sphere, Different Smooth</h1>
+  <p class="dek">OpenAI says an AI found a sphere that isn't a sphere. Here's what that means.</p>
+  <a class="badge" href="#status"><span class="dot" aria-hidden="true"></span><span><strong>Status:</strong> a claim, not yet independently verified as of Dec&nbsp;6, 2026.</span></a>
+  <p class="honest">One thing up front: nobody can draw an exotic 4-sphere. It lives in four dimensions, and its strangeness doesn't show up in any picture. The 3D toys below illustrate the two definitions it depends on, not the object itself.</p>
+</header>
+</div>
+
+<main id="main">
+<section aria-labelledby="h-same">
+  <div class="wrap">
+    <p class="eyebrow">Two kinds of "same"</p>
+    <h2 id="h-same">When are two shapes the same?</h2>
+    <p>Mathematicians have two strict answers. The whole story hinges on the gap between them.</p>
+    <ul class="defs">
+      <li><b>Homeomorphic</b><span class="gloss">Same shape if you may stretch and bend continuously. No tearing, no gluing. Kinks and sharp corners are allowed.</span></li>
+      <li><b>Diffeomorphic</b><span class="gloss">Same shape if every stretch must also be smooth. No kinks, ever, however far you zoom in.</span></li>
+      <li class="span"><b>Exotic sphere</b><span class="gloss">Something that is a sphere in the first sense but not in the second. It's the right shape, but you can't smooth it into the ordinary sphere.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="h-toy1">
+  <div class="wrap wide">
+    <p class="eyebrow">Toy 1</p>
+    <h2 id="h-toy1">Stretch it</h2>
+    <p>Drag sideways on the shape, or use the slider. Turn on the kink detector to see where the stretch stops being smooth.</p>
+    <figure class="toy" data-toy="stretch" style="margin-left:0;margin-right:0">
+      <div class="stage">
+        <canvas role="img" aria-label="A 3D surface that morphs from a sphere into a cube and then into a lumpy potato. With the kink detector on, the cube's edges and corners glow red."></canvas>
+        <span class="hint" aria-hidden="true">← drag to stretch →</span>
+        <p class="fallback">The 3D toy couldn't start in this browser. Picture a ball pressed into a box: the faces flatten and the edges turn into sharp creases. Then picture the box squashed into a potato.</p>
+      </div>
+      <div class="controls">
+        <div class="range">
+          <label for="r1">Morph: sphere → cube → potato</label>
+          <input id="r1" type="range" min="0" max="200" step="1" value="80">
+          <div class="stops" role="group" aria-label="Jump to a shape">
+            <button type="button" data-goto="0">Sphere</button><button type="button" data-goto="1">Cube</button><button type="button" data-goto="2">Potato</button>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="switch" role="switch" aria-checked="false" data-switch="heat"><span class="track" aria-hidden="true"></span>Kink detector</button>
+          <span class="legend" hidden><span class="ramp" aria-hidden="true"></span>smooth → kink</span>
+          <button type="button" class="spin" aria-pressed="false">Pause spin</button>
+        </div>
+        <div class="readout" hidden aria-hidden="true"></div>
+        <span class="sr-only" aria-live="polite" data-live></span>
+      </div>
+      <figcaption class="sr-only">Interactive: stretch a sphere into a cube and a potato.</figcaption>
+    </figure>
+    <p class="caption"><strong>To a topologist, all three are the same shape.</strong> The stretch never tears anything, so the sphere, the cube and the potato are homeomorphic. But this route to the cube creates creases along its edges and corners. The map is continuous but not smooth there.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-toy2">
+  <div class="wrap wide">
+    <p class="eyebrow">Toy 2</p>
+    <h2 id="h-toy2">Smooth only</h2>
+    <p>Same trip, new rule: every stretch must be smooth. The kink detector stays on. Flip the switch off to compare with the kinked route.</p>
+    <figure class="toy" data-toy="smooth" style="margin-left:0;margin-right:0">
+      <div class="stage">
+        <canvas role="img" aria-label="A 3D surface that morphs from a sphere into a rounded cube and then into a potato, colored by a kink detector. With smooth-only on, it stays cool blue; with it off, the cube's edges glow red."></canvas>
+        <span class="hint" aria-hidden="true">← drag to stretch →</span>
+        <p class="fallback">The 3D toy couldn't start in this browser. Picture the same ball becoming a box with rounded edges and corners: box-like, but with no crease anywhere.</p>
+      </div>
+      <div class="controls">
+        <div class="range">
+          <label for="r2">Morph: sphere → cube → potato</label>
+          <input id="r2" type="range" min="0" max="200" step="1" value="100">
+          <div class="stops" role="group" aria-label="Jump to a shape">
+            <button type="button" data-goto="0">Sphere</button><button type="button" data-goto="1">Cube</button><button type="button" data-goto="2">Potato</button>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="switch" role="switch" aria-checked="true" data-switch="smooth"><span class="track" aria-hidden="true"></span>Smooth only</button>
+          <span class="legend"><span class="ramp" aria-hidden="true"></span>smooth → kink</span>
+          <button type="button" class="spin" aria-pressed="false">Pause spin</button>
+        </div>
+        <div class="readout" aria-hidden="true"></div>
+        <span class="sr-only" aria-live="polite" data-live></span>
+      </div>
+      <figcaption class="sr-only">Interactive: the same morph, restricted to smooth stretches.</figcaption>
+    </figure>
+    <p class="caption"><strong>For an ordinary sphere, you never need a kink.</strong> Every shape you can reach by continuous stretching, you can also reach smoothly. The corners just come out rounded. For the 2-sphere shown here, and for the 3-sphere one step up, being a sphere in the stretchy sense means being a sphere in the smooth sense too. No exotic spheres there.</p>
+    <p class="aside">Why isn't the crease reading 0° on the smooth route? The screen draws every surface from small flat triangles. On a smooth surface the angle between neighboring triangles shrinks toward zero as they get smaller. At a real kink it never does.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-ladder">
+  <div class="wrap">
+    <p class="eyebrow">So where does it break?</p>
+    <h2 id="h-ladder">Exotic spheres, dimension by dimension</h2>
+    <p>"Dimension" here means the sphere's own dimension: a circle is the 1-sphere, a ball's surface is the 2-sphere.</p>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-none" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-yes" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="currentColor"/></symbol>
+      <symbol id="i-claim" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.4"/><circle cx="10" cy="10" r="3" fill="currentColor"/></symbol>
+    </svg>
+    <ol class="ladder">
+      <li><span class="dim">1<small>dim</small></span><span class="st"><svg aria-hidden="true"><use href="#i-none"/></svg>None possible</span><span class="note">A loop is a loop.</span></li>
+      <li><span class="dim">2<small>dim</small></span><span class="st"><svg aria-hidden="true"><use href="#i-none"/></svg>None possible</span><span class="note">The surface of a ball. Classical. This is what the toys show.</span></li>
+      <li><span class="dim">3<small>dim</small></span><span class="st"><svg aria-hidden="true"><use href="#i-none"/></svg>None possible</span><span class="note">Moise (1952) showed 3D shapes have only one smooth version. Perelman (2003) settled the 3D Poincaré conjecture.</span></li>
+      <li class="claimed"><span class="dim">4<small>dim</small></span><span class="st"><svg aria-hidden="true"><use href="#i-claim"/></svg>Claimed: they exist</span><span class="note">Open for decades. OpenAI claims exotic 4-spheres exist. Not yet independently verified.</span></li>
+      <li><span class="dim">5–6<small>dim</small></span><span class="st"><svg aria-hidden="true"><use href="#i-none"/></svg>None possible</span><span class="note">Kervaire and Milnor (1963).</span></li>
+      <li><span class="dim">7<small>dim</small></span><span class="st"><svg aria-hidden="true"><use href="#i-yes"/></svg>Known: 28 versions</span><span class="note">Milnor found the first exotic spheres here in 1956. Kervaire and Milnor (1963) counted 28 oriented smooth versions of the 7-sphere.</span></li>
+      <li><span class="dim">8+<small>dim</small></span><span class="st"><svg aria-hidden="true"><use href="#i-yes"/></svg>Known in most</span><span class="note">Exceptions with none: 12, 56 and 61. Some even dimensions of 64 and above are still unsettled.</span></li>
+    </ol>
+    <p class="key" aria-hidden="true"><span><svg><use href="#i-none"/></svg>none possible</span><span><svg><use href="#i-yes"/></svg>known to exist</span><span><svg><use href="#i-claim"/></svg>claimed, unverified</span></p>
+  </div>
+</section>
+
+<section aria-labelledby="h-why4">
+  <div class="wrap">
+    <p class="eyebrow">Why 4D is weird</p>
+    <h2 id="h-why4">Four dimensions has misbehaved before</h2>
+    <p>In 1982, Michael Freedman proved the stretchy version of the 4D Poincaré conjecture: anything that behaves like a 4-sphere is one, if kinks are allowed. The smooth version stayed open.</p>
+    <p>Around the same time, Freedman's results and Simon Donaldson's work on smooth 4D shapes combined to produce an "exotic R⁴": a copy of flat four-dimensional space that is stretchy-equivalent to the ordinary one but not smoothly equivalent. Clifford Taubes later showed there are uncountably many. In every other dimension, flat space has exactly one smooth version.</p>
+    <p>The tools that settle dimensions 5 and up depend on a move called the Whitney trick, which needs at least five dimensions of room to untangle things. Dimensions 1 to 3 are settled with different methods, and those don't stretch to four either. Four sits in the gap: enough room for trouble, not enough for the usual fix.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-claim">
+  <div class="wrap">
+    <p class="eyebrow">The claim</p>
+    <h2 id="h-claim">What OpenAI actually claimed, and what's been checked</h2>
+    <p>On Dec 5, 2026 (UTC), OpenAI merged six manuscripts and a Lean formalization into its public <a href="https://github.com/openai/math">openai/math</a> repository (<a href="https://github.com/openai/math/pull/7">pull request #7</a>). Here is how the pieces line up.</p>
+    <table>
+      <caption class="sr-only">Each claim, whether the Lean proof covers it, and whether it has been independently verified</caption>
+      <thead><tr><th scope="col">Claim</th><th scope="col">In the Lean proof?</th><th scope="col">Independently verified?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">An exotic 4-sphere exists, so the smooth 4D Poincaré conjecture is false</th>
+          <td data-label="In the Lean proof?"><span class="pill mid">Targeted, unchecked</span><span class="cell-note">This is the Lean target, but the Lean proof uses a different argument from the papers. OpenAI's merge note says Lean wasn't run before merging.</span></td>
+          <td data-label="Independently verified?"><span class="pill no">Not yet</span></td></tr>
+        <tr><th scope="row">A construction using Khovanov homology (the lead paper)</th>
+          <td data-label="In the Lean proof?"><span class="pill no">No</span><span class="cell-note">The Lean route uses torus fillings and a monopole count instead.</span></td>
+          <td data-label="Independently verified?"><span class="pill no">Not yet</span></td></tr>
+        <tr><th scope="row">Infinitely many different exotic 4-spheres</th>
+          <td data-label="In the Lean proof?"><span class="pill no">No</span></td>
+          <td data-label="Independently verified?"><span class="pill no">Not yet</span></td></tr>
+        <tr><th scope="row">The exact Yamabe invariant of an exotic 4-sphere, and the other paper results</th>
+          <td data-label="In the Lean proof?"><span class="pill no">No</span></td>
+          <td data-label="Independently verified?"><span class="pill no">Not yet</span></td></tr>
+      </tbody>
+    </table>
+    <div class="status" id="status" tabindex="-1">
+      <h3>Status as of Dec 6, 2026</h3>
+      <ul>
+        <li>OpenAI's own <a href="https://github.com/openai/math/blob/main/lean/docs/381.md">scope note</a> says the Lean proof covers only existence and argues differently from the papers.</li>
+        <li>The pull request says Lean and the Comparator checker weren't run while preparing it. We found no public report of anyone building it since.</li>
+        <li><a href="https://www.nature.com/articles/d41586-026-03994-0">Nature</a> reports the results haven't been independently verified. A mathematician it spoke to said checking had only just begun.</li>
+        <li>No error or withdrawal has been reported for these papers so far.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="made">Built by <a href="https://x.com/SKaleworks">@SKaleworks</a> in an afternoon with AI. <a href="https://github.com/SwapnilAKale/4D-sphere">Source code</a>.</p>
+    <p>Spot an error? <a href="https://github.com/SwapnilAKale/4D-sphere/issues">Open an issue</a>.</p>
+    <p><strong>Sources</strong></p>
+    <ol>
+      <li>OpenAI, <a href="https://github.com/openai/math">openai/math</a>: <a href="https://github.com/openai/math/pull/7">PR #7</a>, <a href="https://github.com/openai/math/blob/main/history.md">history.md</a>, <a href="https://github.com/openai/math/blob/main/lean/docs/381.md">Lean scope note</a>.</li>
+      <li>D. Castelvecchi, <a href="https://www.nature.com/articles/d41586-026-03994-0">news article</a>, <i>Nature</i>, Dec 5, 2026.</li>
+      <li>History, checked against Wikipedia's articles and their cited papers: <a href="https://en.wikipedia.org/wiki/Exotic_sphere">Exotic sphere</a> (Milnor 1956; Kervaire–Milnor 1963), <a href="https://en.wikipedia.org/wiki/Generalized_Poincar%C3%A9_conjecture">Generalized Poincaré conjecture</a> (Freedman 1982; Perelman 2003), <a href="https://en.wikipedia.org/wiki/Moise%27s_theorem">Moise's theorem</a>, <a href="https://en.wikipedia.org/wiki/Exotic_R4">Exotic R⁴</a>, <a href="https://en.wikipedia.org/wiki/H-cobordism">h-cobordism</a> (Whitney trick).</li>
+    </ol>
+    <p>Intuition, not proof. The toys illustrate definitions, not an exotic 4-sphere.</p>
+  </div>
+</footer>
+
+<script type="module">
+const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const smallMQ = matchMedia('(max-width: 600px)');
+const BASE = 0x6f8fb8, AMBER = 0xf2b134, RED = 0xd6402b;
+
+// ---------- mesh topology (shared) ----------
+function buildCubeSphere(N) {
+  const dirs = [], tris = [], keyMap = new Map();
+  const faces = [[0,1,2],[0,1,2],[1,2,0],[1,2,0],[2,0,1],[2,0,1]];
+  const signs = [1,-1,1,-1,1,-1];
+  const vid = (p) => {
+    const k = p.map(v => Math.round(v * 1e5)).join(',');
+    let i = keyMap.get(k);
+    if (i === undefined) {
+      i = dirs.length / 3; keyMap.set(k, i);
+      const l = Math.hypot(p[0], p[1], p[2]);
+      dirs.push(p[0] / l, p[1] / l, p[2] / l);
+    }
+    return i;
+  };
+  for (let f = 0; f < 6; f++) {
+    const [ax, au, av] = faces[f], s = signs[f], grid = [];
+    for (let i = 0; i <= N; i++) {
+      grid.push([]);
+      for (let j = 0; j <= N; j++) {
+        const a = Math.tan(Math.PI / 4 * (-1 + 2 * i / N)), b = Math.tan(Math.PI / 4 * (-1 + 2 * j / N));
+        const p = [0, 0, 0]; p[ax] = s; p[au] = Math.max(-1, Math.min(1, a)); p[av] = Math.max(-1, Math.min(1, b));
+        grid[i].push(vid(p));
+      }
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const A = grid[i][j], B = grid[i+1][j], C = grid[i+1][j+1], D = grid[i][j+1];
+      // alternate diagonal for symmetry
+      const q = ((i + j) & 1) ? [[A,B,D],[B,C,D]] : [[A,B,C],[A,C,D]];
+      for (const t of q) {
+        const [p0,p1,p2] = t.map(k => [dirs[3*k], dirs[3*k+1], dirs[3*k+2]]);
+        const e1 = [p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]], e2 = [p2[0]-p0[0], p2[1]-p0[1], p2[2]-p0[2]];
+        const n = [e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0]];
+        if (n[0]*p0[0] + n[1]*p0[1] + n[2]*p0[2] < 0) tris.push(t[0], t[2], t[1]); else tris.push(t[0], t[1], t[2]);
+      }
+    }
+  }
+  const V = dirs.length / 3, F = tris.length / 3;
+  const edgeMap = new Map(), edges = [];
+  const vertFaces = Array.from({ length: V }, () => []);
+  for (let f = 0; f < F; f++) for (let k = 0; k < 3; k++) {
+    const a = tris[3*f+k], b = tris[3*f+(k+1)%3];
+    vertFaces[a].push(f);
+    const key = a < b ? a * V + b : b * V + a;
+    const e = edgeMap.get(key);
+    if (e === undefined) { edgeMap.set(key, edges.length); edges.push(a, b, f, -1); }
+    else edges[e + 3] = f;
+  }
+  return { V, F, dirs: new Float32Array(dirs), tris: new Uint32Array(tris), edges: new Int32Array(edges), vertFaces };
+}
+
+// ---------- shapes (input: unit direction) ----------
+const ease = (x) => x * x * (3 - 2 * x);
+function potatoR(x, y, z) {
+  return 1 + 0.14 * Math.sin(2.3*x + 0.7) * Math.cos(1.9*y - 0.3) + 0.10 * Math.sin(3.3*y + 1.1*z + 2.0) + 0.07 * Math.cos(2.9*z - 2.1*x + 0.5);
+}
+function shapePoint(x, y, z, t, smooth, out, o) {
+  let cx, cy, cz;
+  if (smooth) { // rounded cube: L4 unit ball surface, smooth everywhere
+    const n = Math.sqrt(Math.sqrt(x**4 + y**4 + z**4)), k = 0.86 / n; cx = x*k; cy = y*k; cz = z*k;
+  } else {      // true cube: radial projection, creased at edges and corners
+    const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z)), k = 0.8 / m; cx = x*k; cy = y*k; cz = z*k;
+  }
+  let ax, ay, az, bx, by, bz, u;
+  if (t <= 1) { ax = x; ay = y; az = z; bx = cx; by = cy; bz = cz; u = ease(t); }
+  else {
+    const r = potatoR(x, y, z);
+    ax = cx; ay = cy; az = cz; bx = x*r*1.22; by = y*r*0.9; bz = z*r*0.95; u = ease(t - 1);
+  }
+  out[o] = ax + (bx - ax) * u; out[o+1] = ay + (by - ay) * u; out[o+2] = az + (bz - az) * u;
+}
+
+// ---------- a toy ----------
+class Toy {
+  constructor(el, THREE, topo) {
+    this.el = el; this.T = THREE; this.topo = topo;
+    this.kind = el.dataset.toy;
+    this.range = el.querySelector('input[type=range]');
+    this.readout = el.querySelector('.readout');
+    this.live = el.querySelector('[data-live]');
+    this.legend = el.querySelector('.legend');
+    this.spinBtn = el.querySelector('.spin');
+    this.stage = el.querySelector('.stage');
+    this.canvas = el.querySelector('canvas');
+    this.t = +this.range.value / 100;
+    this.heat = this.kind === 'smooth';
+    this.smooth = this.kind === 'smooth';
+    this.spinning = !reduceMQ.matches;
+    this.visible = false; this.raf = 0; this.last = 0; this.tween = null;
+    this.verdict = '';
+    this.initGL();
+    this.bind();
+    this.syncSpin();
+    this.updateShape();
+    this.resize();
+  }
+  initGL() {
+    const T = this.T, { F } = this.topo;
+    this.renderer = new T.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, smallMQ.matches ? 1.75 : 2));
+    this.scene = new T.Scene();
+    this.camera = new T.PerspectiveCamera(30, 1, 0.1, 50);
+    this.camera.position.set(0, 0, 6.4);
+    this.scene.add(new T.HemisphereLight(0xffffff, 0x3a4250, 1.5));
+    const dl = new T.DirectionalLight(0xffffff, 2.3); dl.position.set(3, 4, 5); this.scene.add(dl);
+    const dl2 = new T.DirectionalLight(0xbfd4ff, 0.6); dl2.position.set(-4, -2, -3); this.scene.add(dl2);
+    this.geo = new T.BufferGeometry();
+    this.pos = new Float32Array(F * 9); this.nrm = new Float32Array(F * 9); this.col = new Float32Array(F * 9);
+    this.geo.setAttribute('position', new T.BufferAttribute(this.pos, 3).setUsage(T.DynamicDrawUsage));
+    this.geo.setAttribute('normal', new T.BufferAttribute(this.nrm, 3).setUsage(T.DynamicDrawUsage));
+    this.geo.setAttribute('color', new T.BufferAttribute(this.col, 3).setUsage(T.DynamicDrawUsage));
+    this.mesh = new T.Mesh(this.geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.05 }));
+    this.mesh.rotation.set(0.42, -0.6, 0);
+    this.scene.add(this.mesh);
+    this.vp = new Float32Array(this.topo.V * 3);
+    this.fn = new Float32Array(F * 3);
+    this.vh = new Float32Array(this.topo.V);
+    const c = new T.Color();
+    this.cBase = c.setHex(BASE).toArray(); this.cAmber = c.setHex(AMBER).toArray(); this.cRed = c.setHex(RED).toArray();
+  }
+  bind() {
+    this.range.addEventListener('input', () => { this.tween = null; this.setT(+this.range.value / 100, false); });
+    this.el.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => this.goTo(+b.dataset.goto)));
+    this.el.querySelectorAll('[data-switch]').forEach(sw => sw.addEventListener('click', () => {
+      const on = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(on));
+      if (sw.dataset.switch === 'heat') { this.heat = on; this.readout.hidden = !on; if (this.legend) this.legend.hidden = !on; this.verdict = ''; }
+      else this.smooth = on;
+      this.updateShape(); this.kick();
+    }));
+    this.spinBtn.addEventListener('click', () => { this.spinning = !this.spinning; this.syncSpin(); this.kick(); });
+    // drag to morph
+    let px = null;
+    this.stage.addEventListener('pointerdown', (e) => { px = e.clientX; this.tween = null; this.stage.setPointerCapture?.(e.pointerId); });
+    this.stage.addEventListener('pointermove', (e) => {
+      if (px === null) return;
+      const dx = e.clientX - px; px = e.clientX;
+      this.setT(this.t + dx / Math.max(200, this.stage.clientWidth) * 2.4, true);
+    });
+    const end = () => { px = null; };
+    this.stage.addEventListener('pointerup', end); this.stage.addEventListener('pointercancel', end);
+    new ResizeObserver(() => this.resize()).observe(this.stage);
+  }
+  syncSpin() {
+    this.spinBtn.textContent = this.spinning ? 'Pause spin' : 'Spin';
+    this.spinBtn.setAttribute('aria-pressed', String(!this.spinning));
+  }
+  setT(t, fromDrag) {
+    this.t = Math.max(0, Math.min(2, t));
+    if (fromDrag) this.range.value = Math.round(this.t * 100);
+    this.updateShape(); this.kick();
+  }
+  goTo(target) {
+    if (reduceMQ.matches) { this.setT(target, true); return; }
+    this.tween = { from: this.t, to: target, start: performance.now(), dur: 650 };
+    this.kick();
+  }
+  label() {
+    const t = this.t, cube = this.smooth && this.kind === 'smooth' ? 'rounded cube' : 'cube';
+    if (t < 0.03) return 'Sphere';
+    if (Math.abs(t - 1) < 0.03) return cube[0].toUpperCase() + cube.slice(1);
+    if (t > 1.97) return 'Potato';
+    return t < 1 ? `Between sphere and ${cube}, ${Math.round(t * 100)}% of the way` : `Between ${cube} and potato, ${Math.round((t - 1) * 100)}% of the way`;
+  }
+  updateShape() {
+    const { V, F, dirs, tris, edges, vertFaces } = this.topo;
+    const vp = this.vp, fn = this.fn, vh = this.vh, smooth = this.kind === 'smooth' ? this.smooth : false;
+    for (let v = 0; v < V; v++) shapePoint(dirs[3*v], dirs[3*v+1], dirs[3*v+2], this.t, smooth, vp, 3*v);
+    for (let f = 0; f < F; f++) {
+      const a = 3*tris[3*f], b = 3*tris[3*f+1], c = 3*tris[3*f+2];
+      const e1x = vp[b]-vp[a], e1y = vp[b+1]-vp[a+1], e1z = vp[b+2]-vp[a+2];
+      const e2x = vp[c]-vp[a], e2y = vp[c+1]-vp[a+1], e2z = vp[c+2]-vp[a+2];
+      let nx = e1y*e2z-e1z*e2y, ny = e1z*e2x-e1x*e2z, nz = e1x*e2y-e1y*e2x;
+      const l = Math.hypot(nx, ny, nz) || 1; fn[3*f] = nx/l; fn[3*f+1] = ny/l; fn[3*f+2] = nz/l;
+    }
+    vh.fill(0);
+    let maxDeg = 0;
+    for (let e = 0; e < edges.length; e += 4) {
+      const f1 = edges[e+2], f2 = edges[e+3]; if (f2 < 0) continue;
+      const d = fn[3*f1]*fn[3*f2] + fn[3*f1+1]*fn[3*f2+1] + fn[3*f1+2]*fn[3*f2+2];
+      const deg = Math.acos(Math.max(-1, Math.min(1, d))) * 57.2958;
+      if (deg > maxDeg) maxDeg = deg;
+      if (deg > vh[edges[e]]) vh[edges[e]] = deg;
+      if (deg > vh[edges[e+1]]) vh[edges[e+1]] = deg;
+    }
+    const pos = this.pos, nrm = this.nrm, col = this.col, cosCrease = Math.cos(35 * Math.PI / 180);
+    const B = this.cBase, A = this.cAmber, R = this.cRed;
+    for (let f = 0; f < F; f++) for (let k = 0; k < 3; k++) {
+      const v = tris[3*f+k], o = 9*f + 3*k;
+      pos[o] = vp[3*v]; pos[o+1] = vp[3*v+1]; pos[o+2] = vp[3*v+2];
+      let sx = 0, sy = 0, sz = 0;
+      for (const g of vertFaces[v]) {
+        if (fn[3*g]*fn[3*f] + fn[3*g+1]*fn[3*f+1] + fn[3*g+2]*fn[3*f+2] >= cosCrease) { sx += fn[3*g]; sy += fn[3*g+1]; sz += fn[3*g+2]; }
+      }
+      const l = Math.hypot(sx, sy, sz) || 1; nrm[o] = sx/l; nrm[o+1] = sy/l; nrm[o+2] = sz/l;
+      let r = B[0], gg = B[1], bb = B[2];
+      if (this.heat) {
+        const h = Math.max(0, Math.min(1, (vh[v] - 20) / 50));
+        if (h < 0.5) { const u = h * 2; r = B[0]+(A[0]-B[0])*u; gg = B[1]+(A[1]-B[1])*u; bb = B[2]+(A[2]-B[2])*u; }
+        else { const u = (h - 0.5) * 2; r = A[0]+(R[0]-A[0])*u; gg = A[1]+(R[1]-A[1])*u; bb = A[2]+(R[2]-A[2])*u; }
+      }
+      col[o] = r; col[o+1] = gg; col[o+2] = bb;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.attributes.normal.needsUpdate = true;
+    this.geo.attributes.color.needsUpdate = true;
+    this.geo.computeBoundingSphere();
+    this.maxDeg = maxDeg;
+    // readout + live region
+    const kink = maxDeg > 30;
+    if (this.heat) {
+      this.readout.innerHTML = `Sharpest crease: ${Math.round(maxDeg)}° · <span class="${kink ? 'v-kink' : 'v-smooth'}">${kink ? 'a kink' : 'smooth'}</span>`;
+      const verdict = kink ? 'Kink detected.' : 'No kinks.';
+      if (verdict !== this.verdict) { this.verdict = verdict; this.live.textContent = verdict; }
+    }
+    this.range.setAttribute('aria-valuetext', this.label());
+    this.dirty = true;
+  }
+  resize() {
+    const w = this.stage.clientWidth, h = this.stage.clientHeight;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.position.z = w / h < 1.15 ? 7.2 : 6.4;
+    this.camera.updateProjectionMatrix();
+    this.dirty = true; this.kick();
+  }
+  setVisible(v) { this.visible = v; if (v) { this.last = 0; this.kick(); } else if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; } }
+  kick() { if (!this.raf && this.visible) this.raf = requestAnimationFrame((n) => this.frame(n)); }
+  frame(now) {
+    this.raf = 0;
+    if (!this.visible) return;
+    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now;
+    if (this.tween) {
+      const p = Math.min(1, (now - this.tween.start) / this.tween.dur);
+      this.setT(this.tween.from + (this.tween.to - this.tween.from) * ease(p), true);
+      if (p >= 1) this.tween = null;
+    }
+    if (this.spinning) { this.mesh.rotation.y += dt * 0.35; this.dirty = true; }
+    if (this.dirty) { this.renderer.render(this.scene, this.camera); this.dirty = false; }
+    if (this.spinning || this.tween) this.kick(); else this.last = 0;
+  }
+}
+
+// ---------- lazy start ----------
+const toyEls = [...document.querySelectorAll('[data-toy]')];
+const toys = new Map();
+let threeP = null, topo = null;
+function failAll() { toyEls.forEach(el => el.classList.add('nogl')); window.__toysReady = 'fallback'; }
+function hasWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
+async function start(el) {
+  if (toys.has(el)) return toys.get(el);
+  toys.set(el, null);
+  try {
+    if (!hasWebGL()) throw new Error('no webgl');
+    threeP ||= import('three');
+    const THREE = await threeP;
+    topo ||= buildCubeSphere(smallMQ.matches ? 16 : 22);
+    const toy = new Toy(el, THREE, topo);
+    toys.set(el, toy);
+    toy.setVisible(el.dataset.onscreen === '1');
+    if ([...toys.values()].filter(Boolean).length === toyEls.length) window.__toysReady = true;
+    return toy;
+  } catch (err) {
+    el.classList.add('nogl');
+    if (toyEls.every(e => e.classList.contains('nogl'))) window.__toysReady = 'fallback';
+  }
+}
+const nearIO = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { start(e.target); nearIO.unobserve(e.target); }
+}, { rootMargin: '600px 0px' });
+const visIO = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    e.target.dataset.onscreen = e.isIntersecting ? '1' : '0';
+    toys.get(e.target)?.setVisible(e.isIntersecting);
+  }
+});
+toyEls.forEach(el => { nearIO.observe(el); visIO.observe(el); });
+reduceMQ.addEventListener?.('change', () => toys.forEach(t => { if (t) { t.spinning = !reduceMQ.matches; t.syncSpin(); t.kick(); } }));
+window.__startAllToys = () => Promise.all(toyEls.map(start));
+window.__toys = toys;
+</script>
+</body>
+</html>
