@@ -26,10 +26,12 @@
 <meta name="twitter:image:alt" content="Glowing cyan and violet circles of the Hopf fibration, nested on tori, on a black background. Title: Same Sphere, Different Smooth.">
 
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<!-- cdnjs's three.module.min.js imports the unminified ./three.core.js; the map below swaps in three.core.min.js (same exports, ~60% smaller). -->
 <script type="importmap">
 {
   "imports": {
     "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.187.0/three.module.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.187.0/three.core.js": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.187.0/three.core.min.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
   },
   "integrity": {
