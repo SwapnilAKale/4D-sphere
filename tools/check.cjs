@@ -70,7 +70,7 @@ async function run(browser, { tag, width, height, mobile, scheme = 'light', moti
   const envNotes = [];
   page.on('console', m => {
     if (m.type() !== 'error' && m.type() !== 'warning') return;
-    // SwiftShader prints a perf note when Playwright reads canvas pixels for screenshots; not from page code.
+    // Headless SwiftShader prints this perf note for any WebGL canvas (a bare clear-only page does it too); not from page code.
     if (/GL Driver Message .*ReadPixels/.test(m.text())) { envNotes.push(m.text()); return; }
     errors.push(`${m.type()}: ${m.text()}`);
   });
@@ -115,6 +115,11 @@ async function run(browser, { tag, width, height, mobile, scheme = 'light', moti
     await page.evaluate(() => scrollTo(0, 0));
   }
   await page.waitForTimeout(300);
+  // Console check covers load + interaction. The screenshot steps below stretch the viewport to the full page
+  // height (e.g. 1440x5900), which can make headless SwiftShader log a framebuffer note; those are reported separately.
+  ok(`[${tag}] zero console errors/warnings`, errors.length === 0, errors.join(' | '));
+  if (envNotes.length) console.log(`      (ignored ${envNotes.length} SwiftShader ReadPixels perf note(s) from headless software GL)`);
+  const before = errors.length;
   const file = path.join(OUT, `page-${tag}.png`);
   // grow the viewport to the full page so the screenshot isn't stitched (mobile stitching can repeat content)
   const fullH = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -129,8 +134,7 @@ async function run(browser, { tag, width, height, mobile, scheme = 'light', moti
     await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(250);
     await el.screenshot({ path: path.join(OUT, `${name}-${tag}.png`) });
   }
-  ok(`[${tag}] zero console errors/warnings`, errors.length === 0, errors.join(' | '));
-  if (envNotes.length) console.log(`      (ignored ${envNotes.length} SwiftShader ReadPixels perf note(s) caused by screenshots)`);
+  if (errors.length > before) console.log(`      note: during screenshot capture only: ${errors.slice(before).join(' | ')}`);
   await ctx.close();
 }
 

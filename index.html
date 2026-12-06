@@ -614,6 +614,8 @@ async function start(el) {
     if (!hasWebGL()) throw new Error('no webgl');
     threeP ||= import('three');
     const THREE = await threeP;
+    // wait for an idle moment so setup (and shader compile) never competes with page load or scrolling
+    await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 600 }) : setTimeout(r, 50)));
     topo ||= buildCubeSphere(smallMQ.matches ? 16 : 22);
     const toy = new Toy(el, THREE, topo);
     toys.set(el, toy);
@@ -627,7 +629,7 @@ async function start(el) {
 }
 const nearIO = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { start(e.target); nearIO.unobserve(e.target); }
-}, { rootMargin: '600px 0px' });
+}, { rootMargin: '250px 0px' });
 const visIO = new IntersectionObserver((entries) => {
   for (const e of entries) {
     e.target.dataset.onscreen = e.isIntersecting ? '1' : '0';
