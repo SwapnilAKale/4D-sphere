@@ -19,7 +19,7 @@ An interactive 4D toy: the page opens on a glowing 3-sphere (a sphere one dimens
 
 The **i** button opens the notes: definitions, which dimensions have exotic spheres, why 4D is odd, what OpenAI claimed and what's been checked (with dates), how each picture is computed, and the sources.
 
-**Share:** the camera button saves a 1200×675 PNG. The record button saves an 8-second 1280×720 clip of the current mode's preset (MP4 where the browser can encode it, otherwise WebM), watermarked "@SKaleworks · 4D-sphere". The URL hash keeps the mode, rotation and settings, so a copied link opens the same view.
+**Share a view:** the URL hash keeps the mode, rotation and settings, so a copied link opens the same view.
 
 **Keys:** 1–4 change mode; arrows turn in 3D (Shift+arrows through w); Q/E twist in ZW; +/− zoom; Space pauses auto-rotation; R resets; I opens the notes.
 
@@ -39,15 +39,14 @@ The **i** button opens the notes: definitions, which dimensions have exotic sphe
   - overlapping UI and tap-target size;
   - mouse drag, Shift-drag, one-finger and two-finger touch drags;
   - keyboard, the Hopf picker, the slice slider, the route toggle and the notes drawer (focus in and out);
-  - the URL-hash round trip, pausing when hidden, the snapshot size and reduced motion;
+  - the URL-hash round trip, pausing when hidden, no share buttons in the top bar, and reduced motion;
   - the no-WebGL fallback and console errors.
 - `--fps` measures frames per second per mode at 390 px with 4× CPU throttling.
-- `--clips` presses Record in each mode and saves the clips to `media/`.
 - `--og` renders the Hopf mode and composes `og.png` from `tools/og.html`.
 
 ```sh
 npm i playwright && npx playwright install chromium
-node tools/check.cjs            # add --fps, --clips or --og
+node tools/check.cjs            # add --fps or --og
 ```
 
 By default it uses the real GPU (`--use-angle=d3d11`, Windows). Pass `--swiftshader` for software GL. If Playwright is installed somewhere else, point `NODE_PATH` at that `node_modules` folder.

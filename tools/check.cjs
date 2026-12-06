@@ -1,9 +1,8 @@
-// Headless checks, screenshots, FPS, clips and the OG image for the 4D experience.
-// Usage: NODE_PATH=<dir with playwright in node_modules> node tools/check.cjs [--fps] [--clips] [--og] [--swiftshader] [--serve]
+// Headless checks, screenshots, FPS and the OG image for the 4D experience.
+// Usage: NODE_PATH=<dir with playwright in node_modules> node tools/check.cjs [--fps] [--og] [--swiftshader] [--serve]
 //   (default)      every mode at 390 and 1440: layout, gutters, tap targets, drag/touch/keyboard, picker, drawer,
-//                  URL hash round-trip, pause when hidden, reduced motion, snapshot, WebGL fallback, console errors
+//                  URL hash round-trip, pause when hidden, reduced motion, no share buttons, WebGL fallback, console errors
 //   --fps          FPS per mode at 390 with 4x CPU throttling (the GPU is not throttled: see the note it prints)
-//   --clips        press Record in each mode and save the clips to media/clip-<mode>.<ext>
 //   --og           render the Hopf mode to tools/og-art.png and compose og.png (1200x630) from tools/og.html
 //   --swiftshader  software GL instead of the real GPU (slower; FPS numbers are then meaningless)
 const http = require('http');
@@ -13,7 +12,6 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'screenshots');
-const MEDIA = path.join(ROOT, 'media');
 const PORT = 8765;
 const URL0 = `http://localhost:${PORT}/`;
 const MODES = ['hyper', 'slice', 'hopf', 'kink'];
@@ -95,7 +93,7 @@ async function touchDrag(page, cdp, fingers, from, delta, steps = 10) {
 }
 
 async function run(browser, { tag, width, height, mobile }) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: mobile ? 3 : 1, isMobile: !!mobile, hasTouch: !!mobile, acceptDownloads: true });
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: mobile ? 3 : 1, isMobile: !!mobile, hasTouch: !!mobile });
   const page = await ctx.newPage();
   const errors = watch(page);
   await page.goto(URL0, { waitUntil: 'load' });
@@ -203,11 +201,9 @@ async function run(browser, { tag, width, height, mobile }) {
   });
   ok(`[${tag}] rendering pauses while the tab is hidden`, f0.hidden === 0 && f0.after > 5, `${f0.hidden} frames hidden, ${f0.after} after return`);
 
-  // snapshot button: a 1200x675 PNG
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.locator('#snapBtn').click()]);
-  const snap = path.join(OUT, `snapshot-${tag}.png`); await dl.saveAs(snap);
-  const hd = fs.readFileSync(snap); const sw = hd.readUInt32BE(16), sh = hd.readUInt32BE(20);
-  ok(`[${tag}] snapshot saves a 1200x675 PNG`, sw === 1200 && sh === 675, `${dl.suggestedFilename()} ${sw}x${sh}`);
+  // Snapshot and Record were removed: the top bar has only the info button
+  const acts = await page.evaluate(() => [...document.querySelectorAll('.actions button')].map(b => b.id));
+  ok(`[${tag}] no share buttons in the top bar`, acts.join() === 'infoBtn', acts.join());
 
   await page.waitForTimeout(300);
   ok(`[${tag}] zero console errors/warnings`, errors.length === 0, errors.join(' | '));
@@ -261,24 +257,6 @@ async function fpsThrottled(browser) {
   await ctx.close();
 }
 
-async function clips(browser) {
-  fs.mkdirSync(MEDIA, { recursive: true });
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
-  const page = await ctx.newPage(); const errors = watch(page);
-  await page.goto(URL0, { waitUntil: 'load' }); await ready(page);
-  await page.waitForFunction(() => window.__app.bloomOn(), null, { timeout: 8000 }).catch(() => {});
-  for (const m of MODES) {
-    await page.locator(`.pill[data-mode=${m}]`).click(); await page.waitForTimeout(600);
-    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('#recBtn').click()]);
-    const name = dl.suggestedFilename(), ext = path.extname(name);
-    const file = path.join(MEDIA, `clip-${m}${ext}`); await dl.saveAs(file);
-    ok(`[clips] Record button saved ${path.relative(ROOT, file)}`, fs.statSync(file).size > 100000, `${(fs.statSync(file).size / 1e6).toFixed(1)} MB`);
-    await page.waitForTimeout(800);
-  }
-  ok('[clips] zero console errors', errors.length === 0, errors.join(' | '));
-  await ctx.close();
-}
-
 async function makeOG(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -286,8 +264,8 @@ async function makeOG(browser) {
   await page.waitForFunction(() => window.__app.bloomOn(), null, { timeout: 8000 }).catch(() => {});
   const png = await page.evaluate(() => {
     window.__app.perf.hold = true;
-    window.__app.cineFrame(0.25); // a moment from the Hopf preset: every ring revealed, nested tori side-on
-    return window.__app.renderStill(900, 630, false).toDataURL('image/png');
+    window.__app.ogFrame(0.25); // a fixed Hopf pose: every ring revealed, nested tori side-on
+    return window.__app.renderStill(900, 630).toDataURL('image/png');
   });
   fs.writeFileSync(path.join(ROOT, 'tools', 'og-art.png'), Buffer.from(png.split(',')[1], 'base64'));
   await ctx.close();
@@ -306,9 +284,8 @@ async function makeOG(browser) {
   const browser = await chromium.launch(LAUNCH);
   try {
     if (arg('--og')) await makeOG(browser);
-    if (arg('--clips')) await clips(browser);
     if (arg('--fps')) await fpsThrottled(browser);
-    if (!arg('--og') && !arg('--clips') && !arg('--fps')) {
+    if (!arg('--og') && !arg('--fps')) {
       await run(browser, { tag: '390', width: 390, height: 844, mobile: true });
       await run(browser, { tag: '1440', width: 1440, height: 900 });
       await reduced(browser);

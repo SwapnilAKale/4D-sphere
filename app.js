@@ -17,7 +17,6 @@ const Q = {
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-const ease2 = (t) => ease(ease(t));
 
 // ---------- palette (cyan → violet, warm orange reserved for kinks) ----------
 const COL = { cyan: [0.27, 0.90, 1.0], sky: [0.30, 0.62, 1.0], indigo: [0.46, 0.46, 1.0], violet: [0.66, 0.36, 1.0], orchid: [0.88, 0.40, 1.0] };
@@ -369,7 +368,7 @@ const modes = {
   kink: { proj: 1, shape: 1, maxR: 3.2, dist: 6.4, auto: [[X, W, 0.1], [Y, Z, 0.035]], build: buildTess, morph: 0.7, smooth: 0, smoothCur: 0 },
 };
 for (const [k, M] of Object.entries(modes)) { M.key = k; M.R = DEFAULT_R[k](); M.dist0 = M.dist; M.reveal = 2; }
-let cur = 'hyper', autoOn = !reduceMQ.matches, lastInteract = -1e9, cinema = null, rec = null;
+let cur = 'hyper', autoOn = !reduceMQ.matches, lastInteract = -1e9;
 
 function ensureBuilt(M) {
   if (M.group) return;
@@ -442,26 +441,23 @@ function setRenderSize(w, h, dpr) {
 // Centre the object in the space left between the top bar and the bottom controls, which on phones
 // can take a third of the screen (Kinks mode has three rows of controls).
 function frameFree() {
-  if (rec) return;
   const w = innerWidth, h = innerHeight;
   const top = $('.top').getBoundingClientRect().bottom, bot = $('.bottom').getBoundingClientRect().top;
   const shift = clamp(h / 2 - (top + bot) / 2, -h * 0.05, h * 0.2);
   if (Math.abs(shift) < 2) camera.clearViewOffset(); else camera.setViewOffset(w, h, 0, shift, w, h);
   camera.updateProjectionMatrix();
 }
-function resize() { if (!rec) { setRenderSize(innerWidth, innerHeight, Q.dpr); frameFree(); } }
+function resize() { setRenderSize(innerWidth, innerHeight, Q.dpr); frameFree(); }
 addEventListener('resize', resize);
 
 // ---------- per-frame state ----------
 function applyMode(M, dt, now) {
-  const idle = (autoOn && !cinema) ? clamp((now - lastInteract - 2200) / 1500, 0, 1) : 0;
-  if (!cinema) {
-    if (idle > 0) for (const [i, j, w] of M.auto) rotPlane(M.R, i, j, w * dt * idle);
-    if (M.key === 'slice' && autoOn && now - M.scrubAt > 6000) {
-      M.phase += dt * 0.42 * idle; M.s = 1.08 * Math.sin(M.phase); syncSliceUI();
-    }
-    if (M.key === 'hopf' && M.reveal < 1.5) M.reveal = Math.min(2, M.reveal + dt / 2.4);
+  const idle = autoOn ? clamp((now - lastInteract - 2200) / 1500, 0, 1) : 0;
+  if (idle > 0) for (const [i, j, w] of M.auto) rotPlane(M.R, i, j, w * dt * idle);
+  if (M.key === 'slice' && autoOn && now - M.scrubAt > 6000) {
+    M.phase += dt * 0.42 * idle; M.s = 1.08 * Math.sin(M.phase); syncSliceUI();
   }
+  if (M.key === 'hopf' && M.reveal < 1.5) M.reveal = Math.min(2, M.reveal + dt / 2.4);
   if (M.key === 'kink') M.smoothCur += (M.smooth - M.smoothCur) * Math.min(1, dt * 5);
   orthonormalize(M.R);
   const mu = M.mu, R = M.R;
@@ -480,33 +476,14 @@ function applyMode(M, dt, now) {
   camera.lookAt(0, 0, 0);
 }
 
-// ---------- cinematic presets (8 s choreography used by Record) ----------
-const DUR = 8;
-const CINE = {
-  hyper(t, M) {
-    const R = ident(); rotPlane(R, Y, Z, 0.42); rotPlane(R, X, Z, 0.35 + 0.7 * t);
-    rotPlane(R, X, W, -0.25 + Math.PI * ease2(t)); // a half-turn through the 4th dimension: the sphere turns inside out
-    M.R = R; M.dist = lerp(7.6, 6.0, ease(t));
-  },
-  slice(t, M) {
-    const R = ident(); rotPlane(R, Y, Z, 0.42); rotPlane(R, X, Z, 0.2 + 1.3 * t); M.R = R;
-    M.s = lerp(-1.1, 1.1, ease(clamp((t - 0.04) / 0.92, 0, 1))); M.dist = 4.6; syncSliceUI();
-  },
-  hopf(t, M) {
-    M.reveal = lerp(0, 1.02, ease(t / 0.6));
-    const a = 0.9 * t; // isoclinic flow (see the idle motion), then a gentle turn through the 4th dimension
-    const R = ident(); rotPlane(R, X, Y, a); rotPlane(R, Z, W, -a); rotPlane(R, X, W, 0.55 * ease((t - 0.35) / 0.65));
-    rotPlane(R, Y, Z, 1.0 - 0.25 * t); rotPlane(R, X, Z, 0.25 + 0.3 * t);
-    M.R = R; M.dist = lerp(8.2, 6.2, ease(t));
-  },
-  kink(t, M) {
-    const R = ident(); rotPlane(R, Y, Z, 0.5); rotPlane(R, X, Z, 0.45 + 0.6 * t); rotPlane(R, X, W, 0.3 + 0.9 * t); M.R = R;
-    M.morph = t < 0.3 ? ease(t / 0.3) : t < 0.65 ? 1 : t < 0.85 ? 1 - ease((t - 0.65) / 0.2) : 0;
-    M.smooth = t < 0.45 ? 0 : 1; if (t < 0.02) M.smoothCur = 0;
-    M.dist = 6.4; syncKinkUI();
-  },
-};
-function startCinema(onDone) { cinema = { t0: performance.now(), onDone }; }
+// ---------- OG image pose (tools/check.cjs --og renders the Hopf mode at t = 0.25) ----------
+function ogPose(t, M) {
+  M.reveal = lerp(0, 1.02, ease(t / 0.6));
+  const a = 0.9 * t; // isoclinic flow (see the idle motion), then a gentle turn through the 4th dimension
+  const R = ident(); rotPlane(R, X, Y, a); rotPlane(R, Z, W, -a); rotPlane(R, X, W, 0.55 * ease((t - 0.35) / 0.65));
+  rotPlane(R, Y, Z, 1.0 - 0.25 * t); rotPlane(R, X, Z, 0.25 + 0.3 * t);
+  M.R = R; M.dist = lerp(8.2, 6.2, ease(t));
+}
 
 // ---------- render loop ----------
 let last = 0, raf = 0, fpsFrames = 0, fpsT0 = 0;
@@ -515,21 +492,15 @@ function frame(now) {
   raf = requestAnimationFrame(frame);
   const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
   const M = modes[cur];
-  if (cinema) {
-    const t = (now - cinema.t0) / 1000 / DUR;
-    CINE[cur](clamp(t, 0, 1), M);
-    if (t >= 1) { const done = cinema.onDone; cinema = null; M.reveal = 2; done?.(); }
-  }
   applyMode(M, dt, now);
   if (composer) composer.render(); else renderer.render(scene, camera);
   perf.frames++; if (!perf.firstFrame) perf.firstFrame = performance.now(); // ms since navigation start
-  if (rec?.ctx) { rec.ctx.drawImage(canvas, 0, 0, rec.W, rec.H); overlay(rec.ctx, rec.W, rec.H); }
-  // FPS meter + adaptive quality (never while recording)
+  // FPS meter + adaptive quality
   fpsFrames++;
   if (now - fpsT0 >= 1000) {
     perf.fps = Math.round(fpsFrames * 1000 / (now - fpsT0)); fpsFrames = 0; fpsT0 = now;
     perf.history.push(perf.fps); if (perf.history.length > 30) perf.history.shift();
-    if (!rec && !cinema) adapt();
+    adapt();
   }
   if (hashDirty && now - hashAt > 700) writeHash(now);
 }
@@ -592,9 +563,9 @@ canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); markInteract(); }, { passive: false });
 
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (drawerOpen) closeDrawer(); else if (rec) stopRecording(); return; }
+  if (e.key === 'Escape') { if (drawerOpen) closeDrawer(); return; }
   const tag = (e.target.tagName || '').toLowerCase();
-  if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey || rec) return;
+  if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey) return;
   if (drawerOpen) { if (e.key.toLowerCase() === 'i') closeDrawer(); return; }
   const k = e.key, s = 0.09, M = modes[cur];
   let handled = true;
@@ -714,80 +685,17 @@ info.addEventListener('keydown', (e) => { // keep Tab inside the open panel
   else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
 });
 
-// ---------- watermark, snapshot, record ----------
-function overlay(ctx, Wd, Ht) {
-  const s = Ht / 720;
-  ctx.save();
-  ctx.font = `600 ${Math.round(22 * s)}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
-  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-  ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 8 * s;
-  ctx.fillStyle = 'rgba(255,255,255,.78)';
-  ctx.fillText('@SKaleworks · 4D-sphere', Wd - 26 * s, Ht - 22 * s);
-  if (cur === 'kink') { // keep the honesty note on clips that might travel without context
-    ctx.textAlign = 'left'; ctx.font = `500 ${Math.round(18 * s)}px system-ui, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.66)';
-    ctx.fillText('Illustration only: an exotic 4-sphere can’t be drawn', 26 * s, Ht - 22 * s);
-  }
-  if (cur === 'slice') { // the inset, so the clip still says where the slice is
-    const M = modes.slice, cx = 92 * s, cy = Ht - 120 * s, r = 52 * s, y = cy - M.s * r;
-    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(125,134,255,.8)'; ctx.lineWidth = 2 * s;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([5 * s, 4 * s]); ctx.strokeStyle = 'rgba(70,230,255,.8)'; ctx.lineWidth = 1.5 * s;
-    ctx.beginPath(); ctx.moveTo(cx - r * 1.3, y); ctx.lineTo(cx + r * 1.3, y); ctx.stroke(); ctx.setLineDash([]);
-    if (Math.abs(M.s) < 1) { const h = r * Math.sqrt(1 - M.s * M.s); ctx.lineWidth = 4 * s; ctx.strokeStyle = '#46e6ff'; ctx.beginPath(); ctx.moveTo(cx - h, y); ctx.lineTo(cx + h, y); ctx.stroke(); }
-    ctx.fillStyle = 'rgba(255,255,255,.66)'; ctx.font = `500 ${Math.round(14 * s)}px system-ui, sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText('w', cx + r * 1.15, cy - r * 0.9);
-  }
-  ctx.restore();
-}
-function download(blob, name) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-function renderStill(Wd, Ht, withOverlay = true) {
+// ---------- still render (used only by `node tools/check.cjs --og` to make og.png) ----------
+function renderStill(Wd, Ht) {
   const prev = { ...size };
   setRenderSize(Wd, Ht, 1);
   applyMode(modes[cur], 0, performance.now());
   if (composer) composer.render(); else renderer.render(scene, camera);
   const c = document.createElement('canvas'); c.width = Wd; c.height = Ht;
-  const ctx = c.getContext('2d'); ctx.drawImage(canvas, 0, 0, Wd, Ht); if (withOverlay) overlay(ctx, Wd, Ht);
+  c.getContext('2d').drawImage(canvas, 0, 0, Wd, Ht);
   setRenderSize(prev.w, prev.h, prev.dpr); frameFree();
   return c;
 }
-$('#snapBtn').addEventListener('click', () => {
-  renderStill(1200, 675).toBlob(b => { download(b, `4d-sphere-${cur}.png`); toast('Snapshot saved'); }, 'image/png');
-});
-const MIMES = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
-function record() {
-  if (rec || cinema) return;
-  const mime = window.MediaRecorder && MIMES.find(t => MediaRecorder.isTypeSupported(t));
-  if (!mime || !HTMLCanvasElement.prototype.captureStream) { toast('Recording isn’t supported in this browser. Try Snapshot.'); return; }
-  const Wd = 1280, Ht = 720, c = document.createElement('canvas'); c.width = Wd; c.height = Ht;
-  rec = { W: Wd, H: Ht, canvas: c, ctx: c.getContext('2d'), chunks: [], mime, prev: { ...size } };
-  document.body.classList.add('rec'); if (drawerOpen) closeDrawer();
-  setRenderSize(Wd, Ht, 1);
-  rec.ctx.fillStyle = '#04050a'; rec.ctx.fillRect(0, 0, Wd, Ht);
-  const stream = c.captureStream(60);
-  const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14_000_000 });
-  rec.mr = mr;
-  mr.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
-  mr.onstop = () => {
-    const type = mime.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm';
-    if (rec.save) download(new Blob(rec.chunks, { type }), `4d-sphere-${cur}.${ext}`);
-    toast(rec.save ? `Saved an 8-second ${ext.toUpperCase()} clip` : 'Recording cancelled');
-    const p = rec.prev; rec = null; document.body.classList.remove('rec'); setRenderSize(p.w, p.h, p.dpr); frameFree();
-    window.__lastRecording = { type, at: Date.now() };
-  };
-  mr.start(250);
-  const t0 = performance.now(), tick = setInterval(() => { if (!rec) return clearInterval(tick); $('#recText').textContent = `Recording ${Math.max(0, Math.ceil(DUR - (performance.now() - t0) / 1000))}s`; }, 200);
-  startCinema(() => stopRecording(true));
-}
-function stopRecording(save = false) {
-  if (!rec || rec.stopping) return;
-  rec.stopping = true; rec.save = save; cinema = null; modes[cur].reveal = 2;
-  setTimeout(() => rec.mr.state !== 'inactive' && rec.mr.stop(), 120);
-}
-$('#recBtn').addEventListener('click', record);
-$('#recStop').addEventListener('click', () => stopRecording(false));
 
 // ---------- shareable URL state ----------
 let hashDirty = false, hashAt = 0;
@@ -832,10 +740,10 @@ setTimeout(startLoop, 1500); // never wait on a driver that doesn't answer
 reduceMQ.addEventListener?.('change', () => { autoOn = !reduceMQ.matches; });
 
 window.__app = {
-  modes, perf, Q, setMode, record, stopRecording, renderStill, startCinema, drawPicker,
-  get mode() { return cur; }, get recording() { return !!rec; }, get cinema() { return !!cinema; },
+  modes, perf, Q, setMode, renderStill, drawPicker,
+  get mode() { return cur; },
   addFiber(b) { const M = modes.hopf; M.custom.push(b); refillCustom(M); },
   bloomOn: () => !!composer, disableBloom: () => { disableBloom(); resize(); },
-  cineFrame(t) { CINE[cur](t, modes[cur]); applyMode(modes[cur], 0, performance.now()); if (composer) composer.render(); else renderer.render(scene, camera); },
+  ogFrame(t) { ogPose(t, modes.hopf); applyMode(modes[cur], 0, performance.now()); if (composer) composer.render(); else renderer.render(scene, camera); },
 };
 } // main

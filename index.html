@@ -82,7 +82,6 @@ button,input{font:inherit;color:inherit}
 .icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,border-color .15s}
 .icon:hover{border-color:rgba(255,255,255,.28)}
 .icon svg{width:19px;height:19px}
-#recBtn .dot{width:13px;height:13px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 10px #ff4d5e}
 
 .bottom{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 var(--pad);pointer-events:none}
 .bottom>*{pointer-events:auto}
@@ -123,14 +122,6 @@ button,input{font:inherit;color:inherit}
 .hint svg{width:64px;height:64px;animation:sway 2.2s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
 
-/* recording */
-.recbar{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:5}
-.recbar .dot{width:10px;height:10px;border-radius:50%;background:#ff4d5e;animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:.25}}
-body.rec .recbar{display:flex}
-body.rec .top,body.rec .bottom,body.rec .corner,body.rec .hint{opacity:0;pointer-events:none}
-body.rec #gl{top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);inset:auto}
-.recbar button{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12px}
 .toast{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);padding:8px 14px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 
@@ -139,7 +130,7 @@ body.rec #gl{top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,177
 .fallback video{width:min(100vw,177.78vh);max-height:80vh}
 .fallback p{color:var(--dim);font-size:14px;margin:0;padding:0 16px;text-align:center}
 body.nogl .fallback{display:flex}
-body.nogl #gl,body.nogl .bottom .tools,body.nogl .corner,body.nogl .pills,body.nogl .caption,body.nogl #snapBtn,body.nogl #recBtn{display:none}
+body.nogl #gl,body.nogl .bottom .tools,body.nogl .corner,body.nogl .pills,body.nogl .caption{display:none}
 
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
@@ -198,8 +189,6 @@ code{font:12.5px var(--mono);color:#cfe9ff}
     <span class="tag">Intuition, not proof</span>
   </div>
   <div class="actions">
-    <button class="icon glass" id="snapBtn" type="button" aria-label="Save a snapshot (PNG, 1200 by 675)" title="Snapshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-    <button class="icon glass" id="recBtn" type="button" aria-label="Record an 8-second cinematic clip of this view" title="Record clip"><span class="dot"></span></button>
     <button class="icon glass" id="infoBtn" type="button" aria-label="About this page, the claim and sources" aria-controls="info" aria-expanded="false" title="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
   </div>
 </header>
@@ -241,7 +230,6 @@ code{font:12.5px var(--mono);color:#cfe9ff}
   </nav>
 </div>
 
-<div class="recbar glass" role="status"><span class="dot" aria-hidden="true"></span><span id="recText">Recording</span><button type="button" id="recStop">Stop</button></div>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
 <div class="fallback" id="fallback">
